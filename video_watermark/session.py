@@ -7,12 +7,21 @@ import json
 from pathlib import Path
 
 import numpy as np
-from cryptography.fernet import Fernet
+from cryptography.fernet import Fernet, InvalidToken
 
 from .final_watermark import FinalVideoWatermark
 
 
 SESSION_FORMAT = 1
+
+
+class InvalidSessionError(ValueError, InvalidToken):
+    """The session file cannot be decrypted or its contents are invalid.
+
+    Subclasses :class:`cryptography.fernet.InvalidToken` so existing
+    ``except InvalidToken`` handlers keep working, while carrying an
+    actionable message (a bare ``InvalidToken`` has an empty one).
+    """
 
 
 def create_key(key_path: str | Path, overwrite: bool = False) -> Path:
@@ -28,8 +37,17 @@ def create_key(key_path: str | Path, overwrite: bool = False) -> Path:
 def _load_fernet(key_path: str | Path) -> Fernet:
     path = Path(key_path)
     if not path.exists():
-        raise FileNotFoundError(f"Session key does not exist: {path}")
-    return Fernet(path.read_bytes().strip())
+        raise FileNotFoundError(
+            f"Session key does not exist: {path}. "
+            "Pass the .wmkey file that was created when the session was saved."
+        )
+    try:
+        return Fernet(path.read_bytes().strip())
+    except ValueError as exc:
+        raise ValueError(
+            f"Session key file is not a valid Fernet key: {path}. "
+            "Use the original .wmkey file created when the session was saved."
+        ) from exc
 
 
 def save_session(
@@ -99,13 +117,40 @@ def load_session(
     """Load encrypted side information into a fresh watermark system."""
     session_file = Path(session_path)
     if not session_file.exists():
-        raise FileNotFoundError(f"Session file does not exist: {session_file}")
+        raise FileNotFoundError(
+            f"Session file does not exist: {session_file}. "
+            "Pass the .wmsession file that was created when embedding."
+        )
 
-    plain = _load_fernet(key_path).decrypt(session_file.read_bytes())
+    fernet = _load_fernet(key_path)
+    try:
+        plain = fernet.decrypt(session_file.read_bytes())
+    except InvalidToken as exc:
+        raise InvalidSessionError(
+            f"Could not decrypt session file: {session_file}. "
+            "It may be truncated, modified or corrupted, or the key file "
+            "does not match this session. Re-copy the original .wmsession "
+            "file and use the .wmkey file created with it."
+        ) from exc
+    try:
+        return _system_from_payload(plain, session_file)
+    except InvalidSessionError:
+        raise
+    except (KeyError, OSError, TypeError, ValueError) as exc:
+        raise InvalidSessionError(
+            f"Session file contents are invalid or corrupted: {session_file}. "
+            "Re-copy the original .wmsession file and try again."
+        ) from exc
+
+
+def _system_from_payload(plain: bytes, session_file: Path) -> FinalVideoWatermark:
     with np.load(io.BytesIO(plain), allow_pickle=False) as payload:
         header = json.loads(payload["header"].tobytes().decode("utf-8"))
         if header.get("format") != SESSION_FORMAT:
-            raise ValueError(f"Unsupported session format: {header.get('format')}")
+            raise InvalidSessionError(
+                f"Unsupported session format: {header.get('format')} "
+                f"in {session_file}."
+            )
 
         system = FinalVideoWatermark(
             alpha=float(header["alpha"]),
