@@ -3,6 +3,13 @@
 All notable changes are documented here. The format follows Keep a Changelog
 and versions use Semantic Versioning.
 
+## [Unreleased]
+
+### Added
+
+- English README with language links to the Chinese documentation.
+- Repository discovery links and a social preview asset.
+
 ## [0.1.0] - 2026-12-24
 
 ### Added
