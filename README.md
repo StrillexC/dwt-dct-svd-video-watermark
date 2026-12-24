@@ -3,6 +3,11 @@
 一个基于 DWT-DCT-SVD 的可复现视频鲁棒水印研究原型。项目将二维码水印嵌入
 720p 视频的亮度通道，并提供水印嵌入、攻击模拟、跨进程提取和二维码解码检查。
 
+[Release v0.1.0](https://github.com/gggg413/dwt-dct-svd-video-watermark/releases/tag/v0.1.0) |
+[Demo video](https://github.com/gggg413/dwt-dct-svd-video-watermark/releases/download/v0.1.0/v0.1.0-demo.mp4) |
+[Good first issues](https://github.com/gggg413/dwt-dct-svd-video-watermark/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) |
+[Contributing](CONTRIBUTING.md)
+
 > **项目状态：v0.1.0 研究原型。** 当前方案为非盲水印，提取需要与视频分开保存的
 > 加密会话文件和密钥，不能只凭视频完成第三方验证。
 
@@ -132,6 +137,14 @@ docs/                 架构、基准和限制说明
 欢迎提交可复现的 Bug、文档改进、测试和算法增强。开始前请阅读
 [CONTRIBUTING.md](CONTRIBUTING.md)；安全问题请按 [SECURITY.md](SECURITY.md) 处理。
 请不要提交密钥、会话文件、私人视频、个人信息或无权公开的素材。
+
+第一次参与可以从
+[good first issue](https://github.com/gggg413/dwt-dct-svd-video-watermark/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+中选择一个范围明确的任务。每个 PR 应聚焦一个 Issue，说明测试方法，并保持改动可审查。
+维护者以 24-48 小时内回复新 Issue、尽快审查新 PR 为目标。
+
+请通过真实运行、Issue、测试、文档和代码贡献参与项目，不购买或互刷 Star、Fork、PR
+或 Contributors。
 
 ## 许可证
 
