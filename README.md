@@ -1,7 +1,5 @@
 # DWT-DCT-SVD Video Watermark
 
-[简体中文](README.md) | [English](README.en.md)
-
 一个基于 DWT-DCT-SVD 的可复现视频鲁棒水印研究原型。项目将二维码水印嵌入
 720p 视频的亮度通道，并提供水印嵌入、攻击模拟、跨进程提取和二维码解码检查。
 
